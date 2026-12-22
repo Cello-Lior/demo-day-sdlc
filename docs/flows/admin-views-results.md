@@ -14,7 +14,7 @@ An admin sees the ranked scoring summary for an event and can download its score
 6. When any team has scores, a primary "Download CSV" button sits to the right of the "Scoring Summary" heading. Clicking it shows the button's loading state and downloads `<event-slug>-scores.csv`. The slug is the lowercased event name with each run of characters outside `a-z0-9` turned into `-`; `event` if nothing is left. On failure, "Failed to download CSV. Try again." appears under the button (`role="alert"`) and clears on the next attempt. The button is not shown in the no-scores state.
 
 ## CSV format
-One row per score, with the header `Rank,Team,Average Score,Judge,Criterion,Score,Comment`. Rows are ordered by the summary's rank, then judge name (case-insensitive), then criterion order. Rank and average are the same as on the page. The judge's comment for the team repeats on each of their rows. A team with no scores gets one row with only Rank and Team. Scores from users who are not assigned judges are left out. The file is UTF-8 with a BOM and CRLF line endings, with RFC 4180 quoting. Text cells that start with `= + - @`, a tab or a CR get a leading `'` so spreadsheets don't run them as formulas.
+One row per score, with the header `Rank,Team,Average Score,Judge,Criterion,Score,Comment`. Rows are ordered by the summary's rank, then judge name (case-insensitive; a judge with no name sorts first), then criterion order. Rank and average are the same as on the page. The judge's comment for the team repeats on each of their rows. A team with no scores gets one row with only Rank and Team. Scores from users who are not assigned judges are left out. The file is UTF-8 with a BOM and CRLF line endings, with RFC 4180 quoting. Text cells that start with `= + - @`, a tab or a CR get a leading `'` so spreadsheets don't run them as formulas.
 
 ## Files
 Client (`client/src/`):
@@ -38,7 +38,7 @@ Server (`server/src/`):
 - 401, 403, 404 `"Event not found"`.
 
 `GET /api/events/:eventId/scoring-summary/export` (Bearer JWT, admin)
-- 200: the CSV file (not the envelope), `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="<event-slug>-scores.csv"`. CORS exposes `Content-Disposition`.
+- 200: the CSV file (not the envelope), `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="<event-slug>-scores.csv"`, `Cache-Control: no-store` (the file holds every judge's scores and comments). CORS exposes `Content-Disposition`.
 - 400 validation array for a malformed `eventId`; 401; 403; 404 `"Event not found"`. These all use the JSON envelope.
 
 ## Tables touched (all read only)
