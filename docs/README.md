@@ -10,4 +10,4 @@
 - [flows/invite-judges.md](flows/invite-judges.md): admin generates and shares a judge invite link.
 - [flows/judge-joins.md](flows/judge-joins.md): judge joins an event through an invite link.
 - [flows/judge-scores-team.md](flows/judge-scores-team.md): judge scores a team and leaves a comment.
-- [flows/admin-views-results.md](flows/admin-views-results.md): admin views the ranked scoring summary.
+- [flows/admin-views-results.md](flows/admin-views-results.md): admin views the ranked scoring summary and exports scores as CSV.

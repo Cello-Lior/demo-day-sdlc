@@ -11,6 +11,7 @@ client/                React app (Vite)
   src/components/      shared UI
   src/context/         AuthContext
   src/hooks/           useForm
+  src/utils/           saveBlob (browser file download)
   src/services/        one file per API area, built on api.js
   src/styles/          tokens.css, index.css
 server/                Express API
@@ -24,7 +25,7 @@ server/                Express API
   src/middleware/      auth, requireRole, validate, errorHandler
   src/migrations/      timestamped schema changes
   src/seeders/         admin user seed
-  src/config/, utils/  database config, winston logger
+  src/config/, utils/  database config, winston logger, CSV serialization (utils/csv.js)
 docs/                  this documentation
 ```
 
@@ -66,12 +67,14 @@ Role summary (server-enforced unless noted):
 | Invite: validate, join | public | public |
 | Score a team, read own scores | no | yes (assigned judges only) |
 | Scoring summary | yes | no |
+| Export scores (CSV) | yes | no |
 
 ## Response envelope
 Every API response is `{ data, error }` with a matching HTTP status; success has `error: null`, failure has `data: null`.
 - Validation failures: 400 with `error` as an array of `{ field, message }` (`middleware/validate.js`).
 - Other errors: `error` is a message string, with the status taken from `err.status` (default 500). When `NODE_ENV=production`, 500 messages are replaced with `"Internal server error"`. Details and stack traces are logged with winston and never sent to the client (`middleware/errorHandler.js`).
 - Typical codes: 401 unauthenticated, 403 forbidden or draft-lock, 404 missing, 409 conflict, 422 incomplete scores.
+- Exception: a successful `GET /api/events/:eventId/scoring-summary/export` returns a CSV file (`text/csv`, `Content-Disposition: attachment`) instead of the envelope. Its errors still use the envelope.
 
 ## Layering
 `routes → validators + validate → controllers → services → models`
@@ -80,7 +83,7 @@ Every API response is `{ data, error }` with a matching HTTP status; success has
 - Services hold the business logic and all database access. Multi-step writes use a Sequelize transaction (event creation with default criteria, team reorder, criteria reorder, judge join, score upsert).
 - Models define columns and associations.
 - Errors are passed with `next(err)` (status set on the error) to the central error handler.
-- Routes are mounted in `server/src/app.js` under `/api`: `/auth`, `/events`, `/events/:eventId/teams`, `/events/:eventId/criteria`, `/events/:eventId` (scores and the scoring summary), `/events/:eventId/judge-invite` (admin) and `/judge-invite` (public).
+- Routes are mounted in `server/src/app.js` under `/api`: `/auth`, `/events`, `/events/:eventId/teams`, `/events/:eventId/criteria`, `/events/:eventId` (scores, the scoring summary and its CSV export), `/events/:eventId/judge-invite` (admin) and `/judge-invite` (public).
 
 ## Client structure
 - `App.jsx` holds the route table: `/login` and `/judge-invite/:token` are public; `/events/:id` needs login; `/`, `/events/new` and `/events/:id/scoring-summary` need the admin role.

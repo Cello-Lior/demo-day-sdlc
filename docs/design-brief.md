@@ -91,7 +91,7 @@ Every screen or section that loads data handles all of these. Don't ship a scree
 
 These are observations, not rules to copy.
 
-- Status colors, error reds and skeleton grays use raw Tailwind palette classes instead of tokens. This breaks the "no hardcoded colors" convention. Fix by adding semantic tokens (success, danger, skeleton) rather than adding more raw colors.
+- Status colors, error reds and skeleton grays use raw Tailwind palette classes instead of tokens. This breaks the "no hardcoded colors" convention. Fix by adding semantic tokens (success, danger, skeleton) rather than adding more raw colors. A `danger` token now exists (`text-danger`, first used by the scoring summary's download error); use it for new error text and move existing reds to it when you touch them.
 - Login and judge join pass `className` to `Button`, which replaces its styling (see Button above).
 - Some actions are links styled like buttons or buttons nested in links (`EventDetailPage`, `EventListPage`). Prefer one consistent pattern.
 - There is no shared modal shell. `ConfirmDialog` and `ScoringModal` each re-implement focus trapping.

@@ -41,4 +41,22 @@ const getScoringsSummaryAdmin = async (req, res, next) => {
   }
 };
 
-module.exports = { getScores, putScores, getScoresSummary, getScoringsSummaryAdmin };
+// Success is a CSV file, not the { data, error } envelope; errors still go
+// through next(err) and get the JSON envelope from errorHandler.
+const exportScoresCsv = async (req, res, next) => {
+  try {
+    const { eventId } = req.params;
+    const { filename, csv } = await scoreService.getScoresCsv(eventId);
+    res.set({
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      // Every judge's scores and comments: keep it out of browser and proxy caches.
+      'Cache-Control': 'no-store',
+    });
+    res.send(csv);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getScores, putScores, getScoresSummary, getScoringsSummaryAdmin, exportScoresCsv };

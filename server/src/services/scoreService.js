@@ -1,4 +1,5 @@
 const { sequelize, Score, TeamComment, EventJudge, Criterion, Event, Team, User } = require('../models');
+const { toCsv, slugify } = require('../utils/csv');
 
 const SCORE_ATTRIBUTES = ['criterion_id', 'value'];
 const COMMENT_ATTRIBUTES = ['comment'];
@@ -231,4 +232,75 @@ const getScoringsSummaryAdmin = async (eventId) => {
   };
 };
 
-module.exports = { upsertScores, getScores, getScoresSummary, getScoringsSummaryAdmin };
+const CSV_HEADER = ['Rank', 'Team', 'Average Score', 'Judge', 'Criterion', 'Score', 'Comment'];
+
+/**
+ * Turns a scoring summary (as returned by getScoringsSummaryAdmin) into CSV rows:
+ * a header, then one row per score, ordered by team rank, judge name and criterion
+ * order. A team with no rows gets a single row with only its rank and name.
+ * Scores from users who are not in the summary's judges are left out.
+ */
+const buildScoreRows = ({ criteria, judges, teams }) => {
+  const sortedJudges = [...judges].sort((a, b) =>
+    // users.name is nullable; invite-link judges always have one, but don't crash the export.
+    (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' })
+  );
+  const sortedCriteria = [...criteria].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const rows = [CSV_HEADER];
+
+  teams.forEach((team, index) => {
+    const rank = index + 1;
+    // Kept a number so the formula guard (text cells only) never applies to it.
+    const average = team.averageScore ?? '';
+
+    const valueByJudgeAndCriterion = new Map(
+      team.scores.map((s) => [`${s.judgeId}:${s.criterionId}`, s.value])
+    );
+    const commentByJudge = new Map(team.comments.map((c) => [c.judgeId, c.comment]));
+
+    let teamRowCount = 0;
+    for (const judge of sortedJudges) {
+      for (const criterion of sortedCriteria) {
+        const value = valueByJudgeAndCriterion.get(`${judge.id}:${criterion.id}`);
+        if (value === undefined) continue;
+
+        rows.push([
+          rank,
+          team.name,
+          average,
+          judge.name,
+          criterion.name,
+          value,
+          commentByJudge.get(judge.id) ?? '',
+        ]);
+        teamRowCount += 1;
+      }
+    }
+
+    if (teamRowCount === 0) {
+      rows.push([rank, team.name, '', '', '', '', '']);
+    }
+  });
+
+  return rows;
+};
+
+const getScoresCsv = async (eventId) => {
+  const summary = await getScoringsSummaryAdmin(eventId);
+
+  return {
+    filename: `${slugify(summary.event.name)}-scores.csv`,
+    csv: toCsv(buildScoreRows(summary)),
+  };
+};
+
+module.exports = {
+  upsertScores,
+  getScores,
+  getScoresSummary,
+  getScoringsSummaryAdmin,
+  CSV_HEADER,
+  buildScoreRows,
+  getScoresCsv,
+};
