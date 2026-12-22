@@ -19,3 +19,21 @@ export const getScoringsSummary = async (eventId) => {
   const response = await api.get(`/events/${eventId}/scoring-summary`);
   return response.data.data;
 };
+
+const DEFAULT_SCORES_CSV_NAME = 'event-scores.csv';
+
+const fileNameFromDisposition = (header) => {
+  const match = /filename="?([^";]+)"?/i.exec(header || '');
+  return match ? match[1] : DEFAULT_SCORES_CSV_NAME;
+};
+
+// Returns the CSV as a Blob plus the file name the server suggests.
+export const downloadScoresCsv = async (eventId) => {
+  const response = await api.get(`/events/${eventId}/scoring-summary/export`, {
+    responseType: 'blob',
+  });
+  return {
+    blob: response.data,
+    filename: fileNameFromDisposition(response.headers['content-disposition']),
+  };
+};

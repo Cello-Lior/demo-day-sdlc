@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getScoringsSummary } from '../services/scoreService';
+import { getScoringsSummary, downloadScoresCsv } from '../services/scoreService';
 import TeamSummaryRow from '../components/TeamSummaryRow';
 import Button from '../components/Button';
+import saveBlob from '../utils/saveBlob';
+
+const DOWNLOAD_ERROR = 'Failed to download CSV. Try again.';
 
 export default function ScoringsSummaryPage() {
   const { id: eventId } = useParams();
@@ -10,6 +13,8 @@ export default function ScoringsSummaryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [expandedTeamId, setExpandedTeamId] = useState(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState(null);
 
   const fetchSummary = useCallback(async () => {
     setIsLoading(true);
@@ -27,6 +32,19 @@ export default function ScoringsSummaryPage() {
   useEffect(() => {
     fetchSummary();
   }, [fetchSummary]);
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    setDownloadError(null);
+    try {
+      const { blob, filename } = await downloadScoresCsv(eventId);
+      saveBlob(blob, filename);
+    } catch {
+      setDownloadError(DOWNLOAD_ERROR);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   const handleToggle = (teamId) => {
     setExpandedTeamId((prev) => (prev === teamId ? null : teamId));
@@ -77,9 +95,23 @@ export default function ScoringsSummaryPage() {
         &larr; Back to {event.name}
       </Link>
 
-      <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-7">
-        Scoring Summary
-      </h1>
+      <div className="mb-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
+            Scoring Summary
+          </h1>
+          {!hasNoScores && (
+            <Button onClick={handleDownload} isLoading={isDownloading}>
+              Download CSV
+            </Button>
+          )}
+        </div>
+        {downloadError && (
+          <p className="text-xs text-danger mt-2 text-right" role="alert">
+            {downloadError}
+          </p>
+        )}
+      </div>
 
       {hasNoScores ? (
         <div className="bg-bg-surface border border-border-card rounded-md px-6 py-10 shadow-sm text-center">
