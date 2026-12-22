@@ -13,7 +13,8 @@ const scoringsSummaryRoutes = require('./routes/scoringsSummaryRoutes');
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL }));
+// Content-Disposition is exposed so a cross-origin client can read the CSV export's file name.
+app.use(cors({ origin: process.env.CLIENT_URL, exposedHeaders: ['Content-Disposition'] }));
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);

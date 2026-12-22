@@ -1,4 +1,4 @@
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 
 const putScoresValidators = [
   body('scores')
@@ -13,4 +13,9 @@ const putScoresValidators = [
     .isLength({ max: 1000 }).withMessage('comment must be 1000 characters or fewer'),
 ];
 
-module.exports = { putScoresValidators };
+const exportScoresValidators = [
+  param('eventId')
+    .isUUID().withMessage('Event ID must be a valid UUID'),
+];
+
+module.exports = { putScoresValidators, exportScoresValidators };
