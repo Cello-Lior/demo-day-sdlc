@@ -1,6 +1,6 @@
 # Admin views results
 
-An admin sees the ranked scoring summary for an event. Scores come from [judge-scores-team](judge-scores-team.md). See [architecture](../architecture.md).
+An admin sees the ranked scoring summary for an event and can download its scores as a CSV file. Scores come from [judge-scores-team](judge-scores-team.md). See [architecture](../architecture.md).
 
 ## Roles
 - Admin only. Server: `requireRole('admin')`. Client: `AdminRoute`. Judges get 403 from the API and are redirected by the client. There is no creator check: any admin can view any event.
