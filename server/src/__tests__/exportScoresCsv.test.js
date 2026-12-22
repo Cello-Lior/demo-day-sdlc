@@ -12,6 +12,10 @@ const EVENT_DAYS_AHEAD = 3;
 
 const unique = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
+// Unique but with no Latin letters or digits, so slugify falls back to "event".
+const HEBREW_DIGITS = 'אבגדהוזחטי';
+const hebrewUnique = () => unique().replace(/\d/g, (d) => HEBREW_DIGITS[d]);
+
 const futureDate = () => {
   const d = new Date();
   d.setDate(d.getDate() + EVENT_DAYS_AHEAD);
@@ -144,6 +148,7 @@ describe('GET /api/events/:eventId/scoring-summary/export', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toBe('text/csv; charset=utf-8');
     expect(res.headers['content-disposition']).toBe(`attachment; filename="csv-export-${u}-scores.csv"`);
+    expect(res.headers['cache-control']).toBe('no-store');
     expect(res.body).toBe(csvBody([
       HEADER,
       `1,${n.alpha},4,${n.alice},Innovation,5,"Great demo, said ""wow""\nRecommend"`,
@@ -161,7 +166,7 @@ describe('GET /api/events/:eventId/scoring-summary/export', () => {
     const teamName = `צוות ${u}`;
     const judge = `Dana ${u}`;
     const { event, score } = await createEvent({
-      name: 'יום הדגמה',
+      name: `יום הדגמה ${hebrewUnique()}`,
       criteria: ['חדשנות'],
       teams: [teamName],
       judges: [judge],

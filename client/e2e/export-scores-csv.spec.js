@@ -14,6 +14,10 @@ const BOM = '﻿';
 
 const unique = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
+// Unique but with no Latin letters or digits, so the file name falls back to event-scores.csv.
+const HEBREW_DIGITS = 'אבגדהוזחטי';
+const hebrewUnique = () => unique().replace(/\d/g, (d) => HEBREW_DIGITS[d]);
+
 // A few days ahead: the create-event validator rejects past dates.
 const futureDate = () => {
   const d = new Date();
@@ -223,7 +227,7 @@ test.describe('Export scores to CSV', () => {
     const hebrewTeam = `צוות אלפא ${u}`;
     const judge = `Dana ${u}`;
     const setup = await createEvent(request, {
-      name: 'יום הדגמה',
+      name: `יום הדגמה ${hebrewUnique()}`,
       criteria: ['חדשנות'],
       teams: [hebrewTeam],
       judges: [judge],

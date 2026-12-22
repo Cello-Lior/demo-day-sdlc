@@ -97,6 +97,29 @@ describe('buildScoreRows', () => {
     expect(rows.slice(1).map((r) => r[3])).toEqual(['Alice']);
   });
 
+  it('sorts a judge with a null name first instead of throwing', () => {
+    const rows = buildScoreRows({
+      criteria,
+      judges: [{ id: 'ja', name: 'Alice' }, { id: 'jn', name: null }],
+      teams: [
+        team({
+          id: 't1',
+          name: 'Alpha',
+          averageScore: 4,
+          scores: [
+            { judgeId: 'ja', criterionId: 'c1', value: 5 },
+            { judgeId: 'jn', criterionId: 'c1', value: 3 },
+          ],
+        }),
+      ],
+    });
+
+    expect(rows.slice(1)).toEqual([
+      [1, 'Alpha', 4, null, 'Innovation', 3, ''],
+      [1, 'Alpha', 4, 'Alice', 'Innovation', 5, ''],
+    ]);
+  });
+
   it('leaves out scores from users who are not assigned judges', () => {
     const rows = buildScoreRows({
       criteria,

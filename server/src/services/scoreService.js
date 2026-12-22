@@ -242,7 +242,8 @@ const CSV_HEADER = ['Rank', 'Team', 'Average Score', 'Judge', 'Criterion', 'Scor
  */
 const buildScoreRows = ({ criteria, judges, teams }) => {
   const sortedJudges = [...judges].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+    // users.name is nullable; invite-link judges always have one, but don't crash the export.
+    (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' })
   );
   const sortedCriteria = [...criteria].sort((a, b) => a.sortOrder - b.sortOrder);
 

@@ -1,3 +1,7 @@
+// Firefox and older Safari can cancel the download if the object URL is revoked
+// too soon, so it is kept alive for a while (as FileSaver-style helpers do).
+const REVOKE_DELAY_MS = 40000;
+
 // Starts a browser download of a Blob under the given file name.
 export default function saveBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -7,6 +11,5 @@ export default function saveBlob(blob, filename) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  // Revoke on the next tick so the browser has started reading the URL.
-  setTimeout(() => URL.revokeObjectURL(url));
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 }

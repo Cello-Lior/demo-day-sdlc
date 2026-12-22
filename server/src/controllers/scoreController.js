@@ -50,6 +50,8 @@ const exportScoresCsv = async (req, res, next) => {
     res.set({
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="${filename}"`,
+      // Every judge's scores and comments: keep it out of browser and proxy caches.
+      'Cache-Control': 'no-store',
     });
     res.send(csv);
   } catch (err) {
