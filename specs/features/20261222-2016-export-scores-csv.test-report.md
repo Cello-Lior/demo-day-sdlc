@@ -1,7 +1,7 @@
 # Test report: Export event scores to CSV
 
 Spec: `20261222-2016-export-scores-csv.md`. Plan: `20261222-2016-export-scores-csv.plan.md`.
-Run on 2026-12-22 against the uncommitted working tree on branch `csv-export-feature`, using the `demoday_test` database (`DATABASE_URL_TEST` set).
+Run on 2026-12-22 on branch `csv-export-feature` at commit `08cbaa2` (after the code-review fixes), using the `demoday_test` database (`DATABASE_URL_TEST` set). This replaces the earlier pre-review run.
 
 **Verdict: PASS.** Every acceptance criterion is covered by at least one passing test.
 
@@ -9,9 +9,9 @@ Run on 2026-12-22 against the uncommitted working tree on branch `csv-export-fea
 
 | Level | Command | Passed | Failed | Not run |
 |---|---|---|---|---|
-| Unit (server) | `npm test` in `server/` (`csv.test.js`, `buildScoreRows.test.js`, `errorHandler.test.js`) | 31 | 0 | 0 |
+| Unit (server) | `npm test` in `server/` (`csv.test.js`, `buildScoreRows.test.js`, `errorHandler.test.js`) | 32 | 0 | 0 |
 | Integration (server) | `npm test` in `server/` (`exportScoresCsv.test.js`, `auth.smoke.test.js`) | 12 | 0 | 0 |
-| Server total | `npm test` in `server/`: 5 suites | 43 | 0 | 0 |
+| Server total | `npm test` in `server/`: 5 suites | 44 | 0 | 0 |
 | E2E | `npm run test:e2e` in `client/` | 7 | 0 | 0 |
 | Client unit | none: CLAUDE.md lists no client unit command | – | – | not run: no command |
 
@@ -32,7 +32,7 @@ Run on 2026-12-22 against the uncommitted working tree on branch `csv-export-fea
 | AC11 quoting, CRLF | E2E "AC1…" (comma, quote, LF comment); unit `escapeCell` quoting ×4, `toCsv` CRLF | pass |
 | AC12 formula guard | E2E "AC1…" (`'=Beta`, `'-needs work`); unit `escapeCell` guard ×7 | pass |
 | AC13 UTF-8 BOM, Hebrew intact | E2E "AC3 AC13" (BOM bytes, Hebrew content); unit `toCsv` BOM and non-Latin; integration "Hebrew-only" | pass |
-| AC14 200, content type, disposition; any admin | integration "full CSV" (non-creator admin, headers); E2E "AC1…" (file name) | pass |
+| AC14 200, content type, disposition; any admin | integration "full CSV" (non-creator admin, headers incl. `Cache-Control: no-store`); E2E "AC1…" (file name) | pass |
 | AC15 401 | integration "401 without a token", "401 with an invalid token" | pass |
 | AC16 judge 403 / no button | integration "403 with the JSON envelope"; E2E "AC16 (UI)" | pass |
 | AC17 404 "Event not found" | integration "404" | pass |
@@ -51,4 +51,4 @@ None.
 - E2E runs only in Chromium. The `<a download>` behavior in other browsers was not checked.
 - The CORS `exposedHeaders` change applies only when the client uses a cross-origin API (`VITE_API_URL`). No test covers it: E2E runs same-origin through the Vite proxy.
 - The 400 for a malformed id is outside the spec. It comes from the plan and is covered by the integration test "400 for a malformed event id".
-- Workflow note: this run came before the commit and the `code-reviewer` step that CLAUDE.md lists before `/qa`. Run `/qa` phase 2 again if review fixes change the code.
+- Code-review fixes (`08cbaa2`) are covered: `Cache-Control: no-store` by the integration test "full CSV", null judge names by the unit test "sorts a judge with a null name first", and unique Hebrew-only event names in the integration and E2E Hebrew tests (a test-data name change only; no assertion changed). The longer object-URL lifetime in `saveBlob.js` affects Firefox and Safari only, which the Chromium-only E2E run does not exercise.
